@@ -8,6 +8,8 @@ Each version lists the changes to make in the websites (`Src`, `Config`...) afte
 - Logged out after 2 hours without activity. The session cookie is now named `jx_session`: everybody is logged out once.
 - Session keys starting with `_` are reserved to Jxphp.
 - To do in each website: add a secret key in `.env`, created with `php jx key` (needed by `Cookie::setSigned()`).
+- Jxphp and the skeleton are on Packagist, under the MIT license. New website: `composer create-project jinougit/jxphp-skeleton my-website`.
+- Optional in each website: remove the `repositories` block of `composer.json`, no longer needed.
 
 ## 1.3.0
 

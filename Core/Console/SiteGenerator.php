@@ -3,8 +3,8 @@
 // Creates a new website, and prepares it after its installation
 class SiteGenerator
 {
-    // The model of a new website (its own repository)
-    public const SKELETON = 'git@github.com:JinouGit/jxphp-skeleton.git';
+    // The model of a new website, published on Packagist
+    public const SKELETON = 'jinougit/jxphp-skeleton';
 
     // php jx new my-website: same as the composer create-project command
     public static function create(string $name): void
@@ -17,8 +17,7 @@ class SiteGenerator
             throw new RuntimeException("The folder $path already exists");
         }
 
-        $repository = json_encode(['type' => 'git', 'url' => self::SKELETON], JSON_UNESCAPED_SLASHES);
-        passthru('composer create-project jinougit/jxphp-skeleton ' . escapeshellarg($path) . ' --repository=' . escapeshellarg($repository), $code);
+        passthru('composer create-project ' . self::SKELETON . ' ' . escapeshellarg($path), $code);
         if ($code !== 0) {
             throw new RuntimeException('The website could not be created, see the message above');
         }
@@ -53,6 +52,7 @@ class SiteGenerator
         $composer = json_decode(file_get_contents(ROOT . 'composer.json'), true);
         $composer['name'] = "local/$database";
         unset($composer['description'], $composer['scripts']);
+        $composer['license'] = 'proprietary'; // the website's code is not under the framework's license
         file_put_contents(ROOT . 'composer.json', json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 
         $root = rtrim(ROOT, '/');
