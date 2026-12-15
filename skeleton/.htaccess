@@ -1,3 +1,0 @@
-# Only useful when the hosting cannot use public/ as its root folder
-RewriteEngine On
-RewriteRule ^(.*)$ public/$1 [L]

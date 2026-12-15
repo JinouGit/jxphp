@@ -1,8 +1,0 @@
-# Secrets: never on GitHub
-/.env
-
-# Rebuilt by Composer
-/vendor/
-
-# Logs, cache of this computer
-/var/

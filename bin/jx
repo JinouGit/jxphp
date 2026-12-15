@@ -1,7 +1,0 @@
-#!/usr/bin/env php
-<?php
-// Only to create a website from this package: php bin/jx new my-website
-// Inside a website, use its own command: php jx
-define('ROOT', dirname(__DIR__) . '/');
-require ROOT . 'vendor/autoload.php';
-exit(Console::run($argv));

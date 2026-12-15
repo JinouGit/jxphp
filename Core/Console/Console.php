@@ -7,6 +7,7 @@ class Console
         Usage: php jx <command>
 
           new <name>                         Creates a new website next to this one
+          setup                              Prepares a new website (run by Composer)
           make:admin                         Creates an administrator account
           make:table <table>                 Asks for the fields, then creates the table
           make:field <table>                 Adds fields to an existing table
@@ -27,7 +28,8 @@ class Console
 
         try {
             match ($command) {
-                'new' => (new SiteGenerator($first))->generate(),
+                'new' => SiteGenerator::create($first),
+                'setup' => SiteGenerator::setup(),
                 'make:admin' => self::makeAdmin(),
                 'make:table' => (new TableWizard($first))->run(),
                 'make:field' => (new TableWizard($first, false))->run(),
