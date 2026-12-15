@@ -1,0 +1,60 @@
+<?php
+
+use Core\Controller\Controller;
+
+#[Role('admin')]
+class %entity%Controller extends Controller
+{
+    public function index()
+    {
+        $items = $this->getModel('%entity%')->findAll([], ['order' => ['id', 'DESC']]);
+
+        return $this->render('Admin/%entity%/index', [
+            'items' => $items,%options%
+        ]);
+    }
+
+    public function add()
+    {
+        return $this->handleForm(new %entity%());
+    }
+
+    public function edit(int $id)
+    {
+        $item = $this->getModel('%entity%')->find(['id' => $id]);
+        if ($item->getId() === null) {
+            return $this->notFound();
+        }
+
+        return $this->handleForm($item);
+    }
+
+    #[Post]
+    public function delete(int $id)
+    {
+        $this->getModel('%entity%')->delete(['id' => $id]);
+        $this->flash('Élément supprimé.');
+        $this->redirect('admin.%slug%.index');
+    }
+
+    // Shared by add() and edit()
+    private function handleForm(%entity% $item)
+    {
+        if ($this->request->isMethod('POST')) {
+            $item->fill($this->request->request->all());
+
+            $isValid = $this->validate([
+%rules%
+            ]);
+            if ($isValid) {
+                $this->flash($item->getId() ? 'Élément modifié.' : 'Élément ajouté.');
+                $this->getModel('%entity%')->update($item); // inserts when there is no id
+                $this->redirect('admin.%slug%.index');
+            }
+        }
+
+        return $this->render('Admin/%entity%/form', [
+            'item' => $item,%options%
+        ]);
+    }
+}

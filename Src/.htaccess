@@ -1,0 +1,3 @@
+# Interdire l'accès au dossier et à ses enfants
+Options -Indexes
+Deny from all

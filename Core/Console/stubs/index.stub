@@ -1,0 +1,40 @@
+<?php
+/**
+ * @var \Core\Controller\Controller $this
+ * @var %entity%[] $items%docs%
+ */
+?>
+{{layout(base)}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">%title%</h1>
+    <a class="btn btn-primary" href="<?= e($this->path('admin.%slug%.add')) ?>">Ajouter</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+%headers%
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item) : ?>
+                    <tr>
+%cells%
+                        <td class="pe-3">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a class="btn btn-outline-primary btn-sm" href="<?= e($this->path('admin.%slug%.edit', [], ['id' => $item->getId()])) ?>">Modifier</a>
+                                <form method="POST" action="<?= e($this->path('admin.%slug%.delete', [], ['id' => $item->getId()])) ?>" onsubmit="return confirm('Supprimer cet élément ?')">
+                                    {{csrf_token}}
+                                    <button class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

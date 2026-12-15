@@ -1,0 +1,6 @@
+<?php
+
+// Settings of this website: config('app')['name']
+return [
+    'name' => '%title%',
+];

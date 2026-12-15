@@ -1,0 +1,85 @@
+/* ---------- Colors: change these to restyle the whole site ---------- */
+[data-bs-theme="dark"] {
+    --accent: #8ab4f8;
+    --accent-hover: #a8c7fa;
+    --on-accent: #10182b;
+    --surface: #1e2128;
+
+    --bs-body-bg: #15171c;
+    --bs-body-color: #d5d8df;
+    --bs-secondary-color: #9aa0ac;
+    --bs-tertiary-bg: var(--surface);
+    --bs-tertiary-bg-rgb: 30, 33, 40; /* same color as --surface */
+    --bs-border-color: #2f343e;
+    --bs-heading-color: #f0f2f5;
+    --bs-link-color-rgb: 138, 180, 248;
+    --bs-link-hover-color-rgb: 168, 199, 250;
+    --bs-form-invalid-color: #f2a1a1;
+}
+
+/* ---------- Layout ---------- */
+h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.navbar .nav-link.active {
+    color: var(--accent);
+}
+
+/* ---------- Components ---------- */
+.card {
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--bs-border-color);
+    --bs-card-border-radius: .75rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-color: var(--on-accent);
+    --bs-btn-hover-bg: var(--accent-hover);
+    --bs-btn-hover-border-color: var(--accent-hover);
+    --bs-btn-hover-color: var(--on-accent);
+    --bs-btn-active-bg: var(--accent-hover);
+    --bs-btn-active-border-color: var(--accent-hover);
+    --bs-btn-active-color: var(--on-accent);
+    font-weight: 500;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-hover-color: var(--on-accent);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: #4a505c;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #f2a1a1;
+    --bs-btn-border-color: #8c4a4f;
+}
+
+.form-control {
+    background-color: var(--bs-body-bg);
+}
+
+.form-control:focus {
+    background-color: var(--bs-body-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 .2rem rgba(138, 180, 248, .25);
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}

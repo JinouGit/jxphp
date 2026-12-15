@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+
+# Existing files (css, js, images) are served directly, everything else goes to index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

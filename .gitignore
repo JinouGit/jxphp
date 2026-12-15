@@ -1,0 +1,10 @@
+gitignore
+# Secrets: never on GitHub
+/.env
+
+# Rebuilt by Composer
+/vendor/
+/composer.phar
+
+# Logs, cache, backups of this computer
+/var/

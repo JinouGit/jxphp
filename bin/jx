@@ -1,0 +1,45 @@
+#!/usr/bin/env php
+<?php
+if (PHP_SAPI !== 'cli') exit;
+
+define('ROOT', dirname(__DIR__) . '/');
+chdir(ROOT);
+date_default_timezone_set('Europe/Paris');
+require 'Core/function.php';
+require 'autoload.php';
+require 'Core/Entity.php';
+
+[$command, $first, $second] = array_pad(array_slice($argv, 1), 3, '');
+
+const HELP = <<<TEXT
+Usage: php bin/jx <command>
+
+  new <name>                         Creates a new website next to this one
+  update <website folder>            Copies this Core into a website (keeps the old one)
+  update:undo                        Puts back the previous Core of this website
+  make:table <table>                 Asks for the fields, then creates the table
+  make:field <table>                 Adds fields to an existing table
+  make:crud <table>                  Creates the entity, the admin controller and the views
+  make:migration <name> [<table>]    Creates a migration, empty or copied from an existing table
+  migrate                            Runs the new migrations
+  migrate:status                     Shows which migrations were executed
+
+TEXT;
+
+try {
+    match ($command) {
+        'new' => (new SiteGenerator($first))->generate(),
+        'update' => (new SiteUpdater($first))->update(),
+        'update:undo' => (new SiteUpdater(ROOT, true))->undo(),
+        'make:table' => (new TableWizard($first))->run(),
+        'make:field' => (new TableWizard($first, false))->run(),
+        'make:crud' => (new CrudGenerator($first))->generate(),
+        'make:migration' => (new Migrator())->create($first, $second),
+        'migrate' => (new Migrator())->migrate(),
+        'migrate:status' => (new Migrator())->status(),
+        default => print(HELP),
+    };
+} catch (Throwable $error) {
+    fwrite(STDERR, 'Error: ' . $error->getMessage() . "\n");
+    exit(1);
+}

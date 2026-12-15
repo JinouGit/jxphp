@@ -1,0 +1,19 @@
+<?php
+/**
+ * @var \Core\Controller\Controller $this
+ * @var %entity% $item%docs%
+ */
+?>
+{{layout(base)}}
+<h1>%title% : <?= $item->getId() ? 'modifier' : 'ajouter' ?></h1>
+<?php $form = $this->Form->form($item); ?>
+<form method="POST" class="card">
+    <div class="card-body">
+        {{csrf_token}}
+
+%fields%
+
+        <button class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-link" href="<?= e($this->path('admin.%slug%.index')) ?>">Annuler</a>
+    </div>
+</form>
