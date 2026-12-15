@@ -1,0 +1,10 @@
+{
+    "name": "local/%name%",
+    "type": "project",
+    "repositories": [
+        { "type": "git", "url": "%repository%" }
+    ],
+    "require": {
+        "jinougit/jxphp": "^%version%"
+    }
+}

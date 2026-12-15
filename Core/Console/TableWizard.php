@@ -20,7 +20,7 @@ class TableWizard
     public function __construct(private string $table, private bool $isNew = true)
     {
         if (!preg_match('/^[a-z][a-z0-9_]*$/', $table)) {
-            throw new InvalidArgumentException('Give a table name in lowercase, for example: php bin/jx make:table products');
+            throw new InvalidArgumentException('Give a table name in lowercase, for example: php jx make:table products');
         }
         $this->db = (new DbManager())->db;
         $exists = in_array($table, $this->db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN), true);
@@ -31,7 +31,7 @@ class TableWizard
             return;
         }
         if ($exists) {
-            throw new RuntimeException("The table $table already exists. To add fields: php bin/jx make:field $table");
+            throw new RuntimeException("The table $table already exists. To add fields: php jx make:field $table");
         }
         $entity = str_replace('_', '', ucwords($table, '_'));
         if (class_exists($entity) || $this->isReserved($entity)) {
@@ -67,7 +67,7 @@ class TableWizard
 
         echo "\nWaiting to be executed:\n  " . implode("\n  ", $migrator->pending()) . "\n";
         if (!$this->confirm('Run now?')) {
-            echo "Later: php bin/jx migrate\n";
+            echo "Later: php jx migrate\n";
             return;
         }
         $migrator->migrate();

@@ -108,7 +108,7 @@ class Controller
     protected function flash(string $message, string $type = 'success'): void
     {
         if (!in_array($type, ['success', 'danger', 'warning', 'info'], true)) {
-            throw new InvalidArgumentException("Unknown message type: $type");
+            throw new \InvalidArgumentException("Unknown message type: $type");
         }
         $_SESSION['flash'][] = [$type, $message];
     }
@@ -267,9 +267,9 @@ class Controller
     {
         if (preg_match_all('/{{(csrf_token|error|flash)}}/', $data, $matches)) {
             for ($i = 0; $i < count($matches[0]); $i++) {
-                if (file_exists('Core/Includes/' . $matches[1][$i] . '.php')) {
+                if (file_exists(CORE . 'Includes/' . $matches[1][$i] . '.php')) {
                     ob_start();
-                    include 'Core/Includes/' . $matches[1][$i] . '.php';
+                    include CORE . 'Includes/' . $matches[1][$i] . '.php';
                     $content = ob_get_clean();
                     $data = str_replace($matches[0][$i], $content, $data);
                 }

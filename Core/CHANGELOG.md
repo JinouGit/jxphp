@@ -1,6 +1,13 @@
 # Core changes
 
-Each version lists what `jx update` cannot do alone: the changes to make in `Src`.
+Each version lists the changes to make in the websites (`Src`, `Config`...) after `composer update`.
+
+## 1.2.0
+
+- The framework is now a Composer package: `composer update` updates a website.
+- `php jx` replaces `php bin/jx`, `php jx make:admin` replaces `bin/create-admin.php`.
+- `Config/routes.php` no longer creates `$route`: remove `require_once 'Core/Route.php';` and `$route = new Route();`.
+- `public/index.php` only calls `App::run()` (see `skeleton/public/index.php`).
 
 ## 1.1.0
 

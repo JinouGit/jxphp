@@ -11,7 +11,7 @@ class CrudGenerator
     public function __construct(private string $table)
     {
         if (!preg_match('/^[a-z][a-z0-9_]*$/', $table)) {
-            throw new InvalidArgumentException('Give a table name, for example: php bin/jx make:crud products');
+            throw new InvalidArgumentException('Give a table name, for example: php jx make:crud products');
         }
         $this->entity = str_replace('_', '', ucwords($table, '_'));
         $this->slug = str_replace('_', '-', $table);
@@ -134,7 +134,7 @@ class CrudGenerator
         $links = array_filter($this->columns, fn($column) => $column->isLink());
         $join = fn(array $columns, string $method) => implode("\n", array_filter(array_map(fn($column) => $column->$method($this->table), $columns)));
 
-        return strtr(file_get_contents(ROOT . "Core/Console/stubs/$name.stub"), [
+        return strtr(file_get_contents(CORE . "Console/stubs/$name.stub"), [
             '%entity%' => $this->entity,
             '%slug%' => $this->slug,
             '%title%' => $this->title(),

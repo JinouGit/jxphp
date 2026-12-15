@@ -1,5 +1,14 @@
 {
+    "name": "jinougit/jxphp",
+    "description": "Jxphp, a small PHP framework to build websites",
+    "type": "library",
+    "license": "proprietary",
     "require": {
+        "php": ">=8.4",
         "symfony/mailer": "^7.0"
+    },
+    "autoload": {
+        "classmap": ["Core/"],
+        "files": ["Core/function.php"]
     }
 }

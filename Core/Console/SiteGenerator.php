@@ -1,110 +1,84 @@
 <?php
 
-// Creates a new website next to this one, with its own copy of the Core
+// Creates a new website next to the current folder, from the skeleton of the package
 class SiteGenerator
 {
-    // Copied as they are. Articles, products... of this project are never copied
-    private const COPIED = [
-        'Core', 'bin', 'vendor', 'public', 'autoload.php', 'start.sh', '.htaccess',
-        'composer.json', 'composer.lock', 'composer.phar', 'Config/roles.php',
-        'Src/.htaccess', 'Src/Entity/Users.php',
-        'Src/Controller/UsersController.php', 'Src/Controller/Admin/UsersController.php',
-        'Src/View/Users', 'Src/View/Admin/Users', 'Src/View/Error',
-    ];
-
-    // Written from Core/Console/stubs/site
-    private const GENERATED = [
-        'env' => '.env',
-        'app' => 'Config/app.php',
-        'routes' => 'Config/routes.php',
-        'home_controller' => 'Src/Controller/HomeController.php',
-        'home_view' => 'Src/View/Home/index.php',
-        'base' => 'Src/View/Layout/base.php',
-        'menu' => 'Src/View/Layout/includes/menu.php',
-    ];
-
     private string $path;
-    private string $database; // mon-site => mon_site
+    private string $database; // my-website => my_website
 
     public function __construct(private string $name)
     {
         if (!preg_match('/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/', $name) || strlen($name) > 60) {
-            throw new InvalidArgumentException('Give a name in lowercase, for example: php bin/jx new my-website');
+            throw new InvalidArgumentException('Give a name in lowercase, for example: php jx new my-website');
         }
         $this->path = dirname(ROOT) . "/$name";
         $this->database = str_replace('-', '_', $name);
         if (file_exists($this->path)) {
             throw new RuntimeException("The folder $this->path already exists");
         }
-        $missing = array_filter(self::COPIED, fn($file) => !file_exists(ROOT . $file));
-        if (!empty($missing)) {
-            throw new RuntimeException("Missing files:\n  " . implode("\n  ", $missing));
-        }
     }
 
     public function generate(): void
     {
-        foreach (self::COPIED as $file) {
-            $this->copy(ROOT . $file, "$this->path/$file");
-        }
-        foreach (['Src/Migrations', 'Src/Model', 'Src/Components', 'Src/Validation', 'var/cache', 'var/log'] as $folder) {
-            $this->makeFolder("$this->path/$folder");
+        $this->copy(CORE . '../skeleton', $this->path);
+        foreach (['var/cache', 'var/log'] as $folder) {
+            mkdir("$this->path/$folder", 0775, true);
         }
 
         $password = bin2hex(random_bytes(16));
         $values = [
+            '%name%' => $this->name,
             '%title%' => ucfirst(str_replace('-', ' ', $this->name)),
             '%database%' => $this->database,
             '%password%' => $password,
+            '%repository%' => $this->repository(),
+            '%version%' => implode('.', array_slice(explode('.', trim(file_get_contents(CORE . 'VERSION'))), 0, 2)),
         ];
-        foreach (self::GENERATED as $stub => $file) {
-            $this->makeFolder(dirname("$this->path/$file"));
-            file_put_contents("$this->path/$file", strtr(file_get_contents(ROOT . "Core/Console/stubs/site/$stub.stub"), $values));
+        foreach (['env' => '.env', 'app' => 'Config/app.php', 'composer' => 'composer.json'] as $stub => $file) {
+            file_put_contents("$this->path/$file", strtr(file_get_contents(CORE . "Console/stubs/site/$stub.stub"), $values));
         }
         chmod("$this->path/.env", 0600); // it contains the database password
 
         echo <<<TEXT
-            Website created: $this->path (Core {$this->version()})
+            Website created: $this->path
 
-            1. Create its database, in "sudo mariadb":
+            1. Install the framework:
+
+            cd $this->path
+            composer install
+
+            2. Create its database, in "sudo mariadb":
 
             CREATE DATABASE $this->database CHARACTER SET utf8mb4;
             CREATE USER '$this->database'@'localhost' IDENTIFIED BY '$password';
             GRANT ALL ON $this->database.* TO '$this->database'@'localhost';
 
-            2. Then, in a terminal:
+            3. Then:
 
-            cd $this->path
-            php bin/jx migrate
-            php bin/create-admin.php
+            php jx migrate
+            php jx make:admin
             ./start.sh
 
             TEXT;
     }
 
-    private function version(): string
+    // The Git address of this package, read in its repository
+    private function repository(): string
     {
-        return trim(file_get_contents(ROOT . 'Core/VERSION'));
+        $url = trim((string) shell_exec('git -C ' . escapeshellarg(CORE . '..') . ' remote get-url origin 2>/dev/null'));
+        return $url !== '' ? $url : 'git@github.com:JinouGit/jxphp.git';
     }
 
     private function copy(string $from, string $to): void
     {
         if (is_dir($from)) {
-            $this->makeFolder($to);
+            if (!is_dir($to)) mkdir($to, 0775, true);
             foreach (array_diff(scandir($from), ['.', '..']) as $file) {
                 $this->copy("$from/$file", "$to/$file");
             }
             return;
         }
-        $this->makeFolder(dirname($to));
         if (!copy($from, $to)) throw new RuntimeException("Cannot copy $from");
-        chmod($to, fileperms($from) & 0777); // start.sh and jx stay executable
-    }
-
-    private function makeFolder(string $path): void
-    {
-        if (!is_dir($path) && !mkdir($path, 0775, true)) {
-            throw new RuntimeException("Cannot create $path");
-        }
+        chmod($to, fileperms($from) & 0777); // jx and start.sh stay executable
     }
 }

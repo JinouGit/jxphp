@@ -3,7 +3,6 @@
 // Runs the .sql files that this database has not received yet
 class Migrator
 {
-    private const FOLDERS = ['Core/Migrations', 'Src/Migrations'];
 
     private PDO $db;
 
@@ -62,7 +61,7 @@ class Migrator
     public function create(string $name, string $table = ''): void
     {
         if (!preg_match('/^[a-z][a-z0-9_]*$/', $name)) {
-            throw new InvalidArgumentException('Give a name, for example: php bin/jx make:migration create_products');
+            throw new InvalidArgumentException('Give a name, for example: php jx make:migration create_products');
         }
 
         $this->write($name, $table === '' ? "-- Write your SQL here, every query ends with ;\n" : $this->tableSql($table));
@@ -70,7 +69,7 @@ class Migrator
 
     public function write(string $name, string $sql): void
     {
-        $path = 'Src/Migrations/' . date('Y_m_d_His') . "_$name.sql";
+        $path = ROOT . 'Src/Migrations/' . date('Y_m_d_His') . "_$name.sql";
         if (!is_dir(dirname($path))) mkdir(dirname($path), 0775, true);
         file_put_contents($path, $sql);
         echo "Created: $path\n";
@@ -91,11 +90,11 @@ class Migrator
         }
     }
 
-    // ['2026_01_01_000001_create_users' => 'Core/Migrations/...sql'], oldest first
+    // ['2026_01_01_000001_create_users' => '.../Core/Migrations/...sql'], oldest first
     private function files(): array
     {
         $files = [];
-        foreach (self::FOLDERS as $folder) {
+        foreach ([CORE . 'Migrations', ROOT . 'Src/Migrations'] as $folder) {
             foreach (glob("$folder/*.sql") as $path) {
                 $files[basename($path, '.sql')] = $path;
             }

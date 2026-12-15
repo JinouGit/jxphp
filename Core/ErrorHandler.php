@@ -40,8 +40,8 @@ class ErrorHandler
 
         while (ob_get_level() > 0) ob_end_clean(); // drops the half-built page
         if (!headers_sent()) http_response_code(500);
-
-        include ROOT . (self::$debug ? 'Core/Includes/debug.php' : 'Src/View/Error/500.php');
+        
+        include self::$debug ? CORE . 'Includes/debug.php' : ROOT . 'Src/View/Error/500.php';
     }
 
     // Errors that stop PHP immediately (memory, time limit...)
