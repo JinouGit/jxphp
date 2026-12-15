@@ -2,6 +2,13 @@
 
 Each version lists the changes to make in the websites (`Src`, `Config`...) after `composer update`.
 
+## 1.4.0
+
+- `Session` and `Cookie` classes: use them instead of `$_SESSION` and `setcookie()`.
+- Logged out after 2 hours without activity. The session cookie is now named `jx_session`: everybody is logged out once.
+- Session keys starting with `_` are reserved to Jxphp.
+- To do in each website: add a secret key in `.env`, created with `php jx key` (needed by `Cookie::setSigned()`).
+
 ## 1.3.0
 
 - New website from anywhere, without Jxphp on the computer:

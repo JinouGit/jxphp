@@ -39,6 +39,7 @@ class SiteGenerator
             '%title%' => ucfirst(str_replace(['-', '_'], ' ', $folder)),
             '%database%' => $database,
             '%password%' => $password,
+            '%key%' => bin2hex(random_bytes(32)),
         ];
         foreach (['env' => '.env', 'app' => 'Config/app.php'] as $stub => $file) {
             file_put_contents(ROOT . $file, strtr(file_get_contents(CORE . "Console/stubs/site/$stub.stub"), $values));

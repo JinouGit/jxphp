@@ -32,10 +32,7 @@ class Route
 		if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD', 'OPTIONS'], true)) {
 			return true;
 		}
-		$expected = $_SESSION['csrf_token'] ?? '';
-		$received = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-
-		return $expected !== '' && is_string($received) && hash_equals($expected, $received);
+		return Session::isCsrfValid($_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
 	}
 
 	// Méthode pour trouver et exécuter une route correspondante

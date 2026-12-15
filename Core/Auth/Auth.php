@@ -31,28 +31,24 @@ class Auth
         }
 
         $this->query('DELETE FROM login_attempts WHERE email = ? AND ip = ?', [$email, getUserIpAddr()]);
-        session_regenerate_id(true); // new session id: a stolen one becomes useless
-        unset($_SESSION['csrf_token']);
-        $_SESSION['user_id'] = $user['id'];
+        Session::login($user['id']);
         return true;
     }
 
     public function logout(): void
     {
         self::$user = null;
-        $_SESSION = [];
-        setcookie(session_name(), '', time() - 3600, '/');
-        session_destroy();
+        Session::destroy();
     }
 
     // Read from the database on each page: a role change applies immediately
     public function user(): ?array
     {
-        if (!isset($_SESSION['user_id'])) return null;
+        if (Session::userId() === null) return null;
 
         self::$user ??= $this->query(
             'SELECT id, username, email, role FROM users WHERE id = ? AND active = 1',
-            [$_SESSION['user_id']]
+            [Session::userId()]
         )->fetch(PDO::FETCH_ASSOC) ?: null;
 
         return self::$user;

@@ -7,6 +7,7 @@ class Console
         Usage: php jx <command>
 
           new <name>                         Creates a new website next to this one
+          key                                Creates a secret key for APP_KEY in .env
           setup                              Prepares a new website (run by Composer)
           make:admin                         Creates an administrator account
           make:table <table>                 Asks for the fields, then creates the table
@@ -30,6 +31,7 @@ class Console
             match ($command) {
                 'new' => SiteGenerator::create($first),
                 'setup' => SiteGenerator::setup(),
+                'key' => print('APP_KEY="' . bin2hex(random_bytes(32)) . "\"\n"),
                 'make:admin' => self::makeAdmin(),
                 'make:table' => (new TableWizard($first))->run(),
                 'make:field' => (new TableWizard($first, false))->run(),

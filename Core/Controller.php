@@ -40,9 +40,7 @@ class Controller
         $this->Html = new HtmlComponent();
         $this->controller = get_class($this);
 
-        if (!isset($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        
         $this->setTitle($this->controller);
         $this->env = env();
         $this->setSubTitle('');
@@ -107,10 +105,7 @@ class Controller
 
     protected function flash(string $message, string $type = 'success'): void
     {
-        if (!in_array($type, ['success', 'danger', 'warning', 'info'], true)) {
-            throw new \InvalidArgumentException("Unknown message type: $type");
-        }
-        $_SESSION['flash'][] = [$type, $message];
+        \Session::addFlash($type, $message);
     }
 
     protected function notFound(string $message = "La page demandée n'existe pas.")
