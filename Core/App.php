@@ -16,6 +16,9 @@ class App
 
         $route = new Route();
         require ROOT . 'Config/routes.php';
+        foreach (Modules::all() as $module) {
+            $route->loadModule($module);
+        }
         echo $route->dispatch(explode('?', $_SERVER['REQUEST_URI'])[0]);
     }
 }

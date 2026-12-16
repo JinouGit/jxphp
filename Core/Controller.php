@@ -40,7 +40,7 @@ class Controller
         $this->Html = new HtmlComponent();
         $this->controller = get_class($this);
 
-        
+
         $this->setTitle($this->controller);
         $this->env = env();
         $this->setSubTitle('');
@@ -217,14 +217,12 @@ class Controller
         // Essayer de récupérer le contenu du cache
         $key = $this->controller . '_' . $this->action;
         $cachedContent = $this->cache->getFromCache($key);
-        $viewfilename = 'Src/View/' . $path . '.php';
-        $error = false;
+
+        $viewfilename = \Modules::viewFile($this->currentRoute['module'] ?? null, $path);
         if (!file_exists($viewfilename)) {
             throw new \RuntimeException("View not found: $viewfilename");
         }
-        if ($viewfilename == 'Src/View/Error/404.php') {
-            $error = true;
-        }
+        $error = $path === 'Error/404';
 
         if ($cachedContent !== false && !$error && $this->action != 'login' && !$this->onRestrictedPage && $this->env['ALLOW_CACHE']) {
             // Le contenu est dans le cache, afficher le contenu
@@ -306,7 +304,7 @@ class Controller
         $filename = $this->capitalizePathExceptLast($filename, 2);
         ob_start();
         extract($data);
-        include "Src/View/$filename.php";
+        include \Modules::viewFile($this->currentRoute['module'] ?? null, $filename);
         return ob_get_clean();
     }
 }

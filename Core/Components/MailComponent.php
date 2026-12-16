@@ -25,7 +25,7 @@ class MailComponent extends Component
     public function send()
     {
         $transport = Transport::fromDsn(env('MAILER_DSN'));
-        
+
         // Créer l'objet Mailer avec le transport configuré
         $mailer = new Mailer($transport);
 
@@ -175,7 +175,7 @@ class MailComponent extends Component
 
         return $this;
     }
-    
+
     /**
      * Get the value of templateHtml
      */
@@ -187,11 +187,11 @@ class MailComponent extends Component
     /**
      * Set the value of templateHtml
      */
-    public function setTemplateHtml($templateHtml, $data=[]): self
+    public function setTemplateHtml($templateHtml, $data = [], ?string $module = null): self
     {
         ob_start();
         extract($data);
-        include_once ROOT . 'Src/View/'.$templateHtml.'.php';
+        include Modules::viewFile($module, $templateHtml);
         $this->templateHtml = ob_get_clean();
 
         return $this;
@@ -219,5 +219,4 @@ class MailComponent extends Component
 
         return $this;
     }
-
 }

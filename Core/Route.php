@@ -2,10 +2,22 @@
 class Route
 {
 	private $routes = [];
+	private ?string $loadingModule = null;
+
+	// The module routes are tagged with its name, so the module does not have to do it
+	public function loadModule(ModuleInterface $module): void
+	{
+		$this->loadingModule = $module->name();
+		$module->routes($this);
+		$this->loadingModule = null;
+	}
 
 	// Méthode pour ajouter une route
 	public function route($params)
 	{
+		if ($this->loadingModule !== null) {
+			$params['module'] = $this->loadingModule;
+		}
 		$this->routes[] = $params;
 	}
 
@@ -50,7 +62,7 @@ class Route
 
 		[$route, $params] = $match;
 		$controllerName = $route['controller'];
-		include_once $this->controllerFile($route);
+		$this->loadController($route);
 
 		$method = new ReflectionMethod($controllerName, $route['action']);
 
@@ -94,11 +106,24 @@ class Route
 		return empty($attributes) ? null : $attributes[0]->newInstance();
 	}
 
+	private function controllerExists(array $route): bool
+	{
+		return empty($route['module']) ? is_file($this->controllerFile($route)) : class_exists($route['controller']);
+	}
+
+	// Module controllers are loaded by Composer
+	private function loadController(array $route): void
+	{
+		if (empty($route['module'])) {
+			include_once $this->controllerFile($route);
+		}
+	}
+
 	// Routes declared in Config/routes.php
 	private function matchCustom(string $url): ?array
 	{
 		foreach ($this->routes as $route) {
-			if (preg_match($this->buildPattern($route), $url, $matches) && is_file($this->controllerFile($route))) {
+			if (preg_match($this->buildPattern($route), $url, $matches) && $this->controllerExists($route)) {
 				$names = array_keys($route['params'] ?? []);
 				$values = array_map('rawurldecode', array_slice($matches, 1));
 				return [$route, array_combine($names, $values)];

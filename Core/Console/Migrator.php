@@ -90,14 +90,22 @@ class Migrator
         }
     }
 
-    // ['2026_01_01_000001_create_users' => '.../Core/Migrations/...sql'], oldest first
+    // Core first, then each module, then the website: each one may use the tables of the previous ones
     private function files(): array
     {
+        $files = $this->scan(CORE . 'Migrations');
+        foreach (Modules::all() as $module) {
+            $files += $this->scan(rtrim($module->path(), '/') . '/Migrations', $module->name() . '/');
+        }
+        return $files + $this->scan(ROOT . 'Src/Migrations');
+    }
+
+    // ['password-reset/001_create_password_resets' => '/full/path.sql'], sorted by name
+    private function scan(string $folder, string $prefix = ''): array
+    {
         $files = [];
-        foreach ([CORE . 'Migrations', ROOT . 'Src/Migrations'] as $folder) {
-            foreach (glob("$folder/*.sql") as $path) {
-                $files[basename($path, '.sql')] = $path;
-            }
+        foreach (glob("$folder/*.sql") as $path) {
+            $files[$prefix . basename($path, '.sql')] = $path;
         }
         ksort($files);
         return $files;
