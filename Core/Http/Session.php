@@ -61,12 +61,18 @@ class Session
         return $_SESSION['_user_id'] ?? null;
     }
 
+    public static function sessionVersion(): int
+    {
+        return $_SESSION['_session_version'] ?? 0;
+    }
+
     // After a login: new session id, a stolen one becomes useless
-    public static function login(int $userId): void
+     public static function login(int $userId, int $sessionVersion): void
     {
         session_regenerate_id(true);
         unset($_SESSION['_csrf_token']);
         $_SESSION['_user_id'] = $userId;
+        $_SESSION['_session_version'] = $sessionVersion;
     }
 
     public static function destroy(): void

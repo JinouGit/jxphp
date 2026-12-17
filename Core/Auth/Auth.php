@@ -34,7 +34,7 @@ class Auth
         }
 
         $this->query('DELETE FROM login_attempts WHERE email = ? AND ip = ?', [$email, getUserIpAddr()]);
-        Session::login($user['id']);
+        Session::login($user['id'], $user['session_version']);
         return true;
     }
 
@@ -44,17 +44,34 @@ class Auth
         Session::destroy();
     }
 
-    // Read from the database on each page: a role change applies immediately
+    // Read from the database on each page: a role change, a deactivation
+    // or a new password applies immediately
     public function user(): ?array
     {
         if (Session::userId() === null) return null;
 
         self::$user ??= $this->query(
-            'SELECT id, username, email, role FROM users WHERE id = ? AND active = 1',
-            [Session::userId()]
+            'SELECT id, username, email, role FROM users WHERE id = ? AND active = 1 AND session_version = ?',
+            [Session::userId(), Session::sessionVersion()]
         )->fetch(PDO::FETCH_ASSOC) ?: null;
 
         return self::$user;
+    }
+
+    // New password: the sessions open on other devices are closed
+    public function changePassword(int $userId, string $password): void
+    {
+        $this->query(
+            'UPDATE users SET password = ?, session_version = session_version + 1 WHERE id = ?',
+            [password_hash($password, PASSWORD_DEFAULT), $userId]
+        );
+
+        // A visitor who changes their own password stays logged in, with a new session id
+        if (Session::userId() === $userId) {
+            $version = $this->query('SELECT session_version FROM users WHERE id = ?', [$userId])->fetchColumn();
+            self::$user = null;
+            Session::login($userId, (int) $version);
+        }
     }
 
     public function isLogged(): bool
