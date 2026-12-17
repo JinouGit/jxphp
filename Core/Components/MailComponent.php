@@ -22,7 +22,7 @@ class MailComponent extends Component
         $this->Html = new HtmlComponent();
     }
 
-    public function send()
+    public function sendNow()
     {
         $transport = Transport::fromDsn(env('MAILER_DSN'));
 
@@ -41,6 +41,28 @@ class MailComponent extends Component
         $mailer->send($email);
     }
 
+    // Sends the email once the page is delivered: the visitor does not wait for the mail server.
+    // sendNow() when the page must know if the email left
+    public function send(): void
+    {
+        register_shutdown_function(function () {
+            // Saves the session now and releases it: the next page does not wait for this one
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+
+            // Delivers the page and closes the connection (PHP-FPM, LiteSpeed)
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            }
+
+            try {
+                $this->sendNow();
+            } catch (Throwable $error) {
+                ErrorHandler::log($error); // the page is already delivered: the error can only be logged
+            }
+        });
+    }
 
     public function applyCssToHtml()
     {

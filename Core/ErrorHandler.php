@@ -40,7 +40,7 @@ class ErrorHandler
 
         while (ob_get_level() > 0) ob_end_clean(); // drops the half-built page
         if (!headers_sent()) http_response_code(500);
-        
+
         include self::$debug ? CORE . 'Includes/debug.php' : ROOT . 'Src/View/Error/500.php';
     }
 
@@ -55,7 +55,7 @@ class ErrorHandler
     }
 
     // One file per day in var/log, returns a reference to find the error again
-    private static function log(Throwable $error): string
+    public static function log(Throwable $error): string
     {
         $reference = bin2hex(random_bytes(4));
         $folder = ROOT . 'var/log';
