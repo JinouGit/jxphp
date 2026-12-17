@@ -12,6 +12,9 @@ class Auth
 
     public function login(string $email, string $password): bool
     {
+        // Attempts older than the lock are useless: no need to keep emails and IPs
+        $this->query('DELETE FROM login_attempts WHERE created_at < NOW() - INTERVAL 1 DAY', []);
+
         if ($this->isLocked($email)) {
             $this->error = 'Trop de tentatives, réessayez dans ' . self::LOCK_MINUTES . ' minutes.';
             return false;
