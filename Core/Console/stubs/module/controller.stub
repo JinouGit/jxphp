@@ -1,0 +1,19 @@
+<?php
+
+namespace %namespace%\Controller;
+
+use Core\Controller\Controller;
+
+class %studly%Controller extends Controller
+{
+    public function init()
+    {
+        $this->setTitle('%title%');
+    }
+
+    public function index()
+    {
+        // A module always names its view: the automatic name would use the full class name
+        return $this->render('%studly%/index');
+    }
+}

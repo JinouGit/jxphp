@@ -7,6 +7,7 @@ class Console
         Usage: php jx <command>
 
           new <name>                         Creates a new website next to this one
+          make:module <name>                 Creates a new module next to this website
           key                                Creates a secret key for APP_KEY in .env
           setup                              Prepares a new website (run by Composer)
           make:admin                         Creates an administrator account
@@ -30,6 +31,7 @@ class Console
         try {
             match ($command) {
                 'new' => SiteGenerator::create($first),
+                'make:module' => (new ModuleGenerator($first))->generate(),
                 'setup' => SiteGenerator::setup(),
                 'key' => print('APP_KEY="' . bin2hex(random_bytes(32)) . "\"\n"),
                 'make:admin' => self::makeAdmin(),

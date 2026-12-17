@@ -1,0 +1,31 @@
+<?php
+
+namespace %namespace%;
+
+use ModuleInterface;
+use Route;
+
+class %studly%Module implements ModuleInterface
+{
+    public function name(): string
+    {
+        return '%name%';
+    }
+
+    // The folder that holds src/, View/ and Migrations/
+    public function path(): string
+    {
+        return dirname(__DIR__);
+    }
+
+    public function routes(Route $route): void
+    {
+        // Example page: replace it with the pages of the module
+        $route->route([
+            'name' => '%name%.index',
+            'url' => '/%name%',
+            'controller' => Controller\%studly%Controller::class,
+            'action' => 'index',
+        ]);
+    }
+}

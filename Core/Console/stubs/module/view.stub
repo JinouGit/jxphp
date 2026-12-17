@@ -1,0 +1,6 @@
+<?php
+/** @var \Core\Controller\Controller $this */
+?>
+{{layout(base)}}
+<h1>Module %name% installé</h1>
+<p>Cette page vient de <code>View/%studly%/index.php</code> dans le module. Remplacez-la par les vraies pages.</p>

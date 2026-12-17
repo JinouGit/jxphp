@@ -1,0 +1,32 @@
+# Jxphp %title%
+
+Module for [Jxphp](https://github.com/JinouGit/jxphp).
+
+## Install
+
+```
+composer require %package%
+```
+
+Enable it in `Config/modules.php`:
+
+```php
+return [
+    %namespace%\%studly%Module::class,
+];
+```
+
+Then create its tables, if it has migrations:
+
+```
+php jx migrate
+```
+
+## Change the views
+
+Copy a view of the module into your website, then edit the copy:
+
+```
+vendor/%package%/View/...
+→ Src/View/Modules/%name%/...
+```
