@@ -19,6 +19,10 @@ class App
         foreach (Modules::all() as $module) {
             $route->loadModule($module);
         }
+        // A logged-in user may change the content: the cached copies are out of date
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET' && Session::userId() !== null) {
+            HtmlCache::clear();
+        }
         echo $route->dispatch(explode('?', $_SERVER['REQUEST_URI'])[0]);
     }
 }

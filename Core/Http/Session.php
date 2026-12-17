@@ -103,6 +103,11 @@ class Session
         return $messages;
     }
 
+    public static function hasFlashes(): bool
+    {
+        return !empty($_SESSION['_flash']);
+    }
+
     private static function cookieOptions(): array
     {
         return [

@@ -2,7 +2,6 @@
 
 namespace Core\Controller;
 
-use Cache;
 use Model;
 use Route;
 use Auth;
@@ -18,18 +17,17 @@ class Controller
     public $controller;
     public $action;
     public $Model;
-    public $onRestrictedPage;
     public $root;
     public $titlePage = false;
     public $title;
     public $subTitle = '';
     public $error;
-    public $cache;
     public $env;
     public FormComponent $Form;
     public HtmlComponent $Html;
     public Request $request;
     private $data = [];
+    public bool $cacheable = true;
     public $route;
     public $currentRoute;
 
@@ -97,12 +95,6 @@ class Controller
         return $isValid;
     }
 
-    public function setOnRestrictedPage($onRestrictedPage)
-    {
-        $this->onRestrictedPage = $onRestrictedPage;
-        return $this;
-    }
-
     protected function flash(string $message, string $type = 'success'): void
     {
         \Session::addFlash($type, $message);
@@ -160,19 +152,6 @@ class Controller
         }
     }
 
-    private function setUrlParamForQuery()
-    {
-        $params = $this->getQuery();
-        $query = '';
-        if ($params) {
-            foreach ($params as $key => $value) {
-                $query .= $key . '=' . $value . '&';
-            }
-            $query = substr($query, 0, -1);
-            return $query;
-        }
-    }
-
     public function path($name, $query = [], $param = [])
     {
         $url = $this->route->reverseRoute($name, $param);
@@ -211,40 +190,33 @@ class Controller
     {
         $path = $this->capitalizePathExceptLast($path);
         $this->setData($data);
-        $this->cache = new Cache();
         if ($path == '') $path = $this->controller . '/' . $this->action;
-        // if (!in_array(explode('/', $path)[0], $this->allowRoles)) $path = 'base/' . $path;
-        // Essayer de récupérer le contenu du cache
-        $key = $this->controller . '_' . $this->action;
-        $cachedContent = $this->cache->getFromCache($key);
+
+        $isCacheable = $this->cacheable && \HtmlCache::isAllowed();
+        if ($isCacheable && ($html = \HtmlCache::get()) !== null) {
+            return $this->includes($html);
+        }
 
         $viewfilename = \Modules::viewFile($this->currentRoute['module'] ?? null, $path);
         if (!file_exists($viewfilename)) {
             throw new \RuntimeException("View not found: $viewfilename");
         }
-        $error = $path === 'Error/404';
 
-        if ($cachedContent !== false && !$error && $this->action != 'login' && !$this->onRestrictedPage && $this->env['ALLOW_CACHE']) {
-            // Le contenu est dans le cache, afficher le contenu
-            $cachedContent = $this->includesScripts($cachedContent);
-            return '<!-- Cache ' . md5($key) . ' Start-->' . $cachedContent . '<!-- Cache ' . md5($key) . ' End-->';
-        } else {
-            ob_start();
-            extract($this->data);
-            include $viewfilename;
-            $layout = '';
-            $content = ob_get_clean();
-            if (preg_match('/\A\s*{{layout\(\'?([A-Za-z0-9_\/-]+)\'?\)}}/', $content, $match)) {
-                $layout = $this->layout(str_replace("'", "", $match[1]));
-                $content = str_replace($match[0], '', $content);
-            }
-            if (preg_match('/{{content}}/', $layout, $match)) {
-                $layout = str_replace('{{content}}', $content, $layout);
-            } else {
-                $layout = $content;
-            }
+        ob_start();
+        extract($this->data);
+        include $viewfilename;
+        $content = ob_get_clean();
+        $layout = '';
+        if (preg_match('/\A\s*{{layout\(\'?([A-Za-z0-9_\/-]+)\'?\)}}/', $content, $match)) {
+            $layout = $this->layout(str_replace("'", "", $match[1]));
+            $content = str_replace($match[0], '', $content);
         }
-        return $this->includes($layout, $error);
+        $html = str_contains($layout, '{{content}}') ? str_replace('{{content}}', $content, $layout) : $content;
+
+        // Scripts and styles are the same for every visitor: they go into the copy
+        $html = $this->includesScripts($html);
+        if ($isCacheable) \HtmlCache::save($html);
+        return $this->includes($html);
     }
 
     public function layout($name)
@@ -256,23 +228,15 @@ class Controller
         return $content;
     }
 
-    public function includes($data, $isError)
+    public function includes($data)
     {
         if (preg_match_all('/{{(csrf_token|error|flash)}}/', $data, $matches)) {
             for ($i = 0; $i < count($matches[0]); $i++) {
-                if (file_exists(CORE . 'Includes/' . $matches[1][$i] . '.php')) {
-                    ob_start();
-                    include CORE . 'Includes/' . $matches[1][$i] . '.php';
-                    $content = ob_get_clean();
-                    $data = str_replace($matches[0][$i], $content, $data);
-                }
+                ob_start();
+                include CORE . 'Includes/' . $matches[1][$i] . '.php';
+                $data = str_replace($matches[0][$i], ob_get_clean(), $data);
             }
         }
-        $this->setUrlParamForQuery();
-        if (!$isError && $this->action != 'login' && !$this->onRestrictedPage && $this->env['ALLOW_CACHE']) {
-            $this->cache->saveToCache($this->controller . '_' . $this->action . $this->setUrlParamForQuery(), $data);
-        }
-        $data = $this->includesScripts($data);
         return $data;
     }
     public function includesScripts($data)
